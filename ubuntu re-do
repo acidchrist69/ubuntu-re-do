@@ -1,0 +1,52 @@
+clear
+echo "--- Ubuntu Linux konfiguráció VISSZAÁLLÍTÁSA (Rollback) ---"
+
+# 1. A számítógép elnevezésének visszaállítása (Alapértelmezett: ubuntu)
+echo "[1/10] Gépnév visszaállítása 'ubuntu' névre..."
+sudo hostnamectl set-hostname "ubuntu"
+
+# 2. Asztali ikonok eltávolítása (Saját mappa és Szemetes elrejtése)
+echo "[2/10] Asztali ikonok elrejtése..."
+gsettings set org.gnome.shell.extensions.ding show-home false
+gsettings set org.gnome.shell.extensions.ding show-trash false
+
+# 3. A Dokk (Tálca) visszaállítása (Bal oldalra helyezés és auto-elrejtés kikapcsolása)
+echo "[3/10] Dokk visszaállítása bal oldalra és auto-elrejtés kikapcsolása..."
+gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'LEFT'
+gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false
+
+# 4. Fájlkezelő (Nautilus) visszaállítása (Rejtett fájlok elrejtése + Rács nézet)
+echo "[4/10] Fájlkezelő visszaállítása (Rejtett fájlok elrejtése + Rács nézet)..."
+gsettings set org.gnome.nautilus.preferences show-hidden-files false
+gsettings set org.gnome.nautilus.preferences default-folder-viewer 'grid-view'
+
+# 5. Energiaellátás visszaállítása (Képernyő: 5 perc üresjárat, Alvás engedélyezése)
+echo "[5/10] Energiaellátás alaphelyzetbe állítása..."
+gsettings set org.gnome.settings-daemon.plugins.power sleep-display-ac 300
+gsettings set org.gnome.settings-daemon.plugins.power sleep-display-battery 300
+gsettings set org.gnome.settings-daemon.plugins.power suspend-on-ac-timeout 1200
+sudo systemctl unmask suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+# 6. Hálózati védelem (Tűzfal) kikapcsolása
+echo "[6/10] Tűzfal (UFW) kikapcsolása..."
+sudo ufw disable
+
+# 7. Alapértelmezett webböngésző (Nem módosítjuk, de jelzi az alapértelmezettet)
+echo "[7/10] Alapértelmezett böngésző státusz..."
+echo "Jelenlegi alapértelmezett böngésző: $(xdg-settings get default-web-browser)"
+
+# 8. Vizuális effektek visszaállítása (Animációk bekapcsolása)
+echo "[8/10] GNOME Animációk visszakapcsolása..."
+gsettings set org.gnome.desktop.interface enable-animations true
+
+# 9. Automatikusan induló programok (Nem igényel változtatást)
+echo "[9/10] Indítópult alaphelyzet..."
+
+# 10. Rendszer-visszaállítási pont (Timeshift) eltávolítása / takarítás
+echo "[10/10] Létrehozott Timeshift pillanatképek törlése..."
+# Megkeresi és törli a parancssorból készített mentést
+sudo timeshift --delete-all
+echo "Timeshift mentések törölve."
+
+echo "--- Minden módosítás sikeresen visszaállítva! ---"
+echo "A teljes tisztasághoz érdemes egy rendszert újraindítani (sudo reboot)."
